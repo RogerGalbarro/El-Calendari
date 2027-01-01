@@ -1,4 +1,4 @@
-<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>El Calendari</title>
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>El Calendari</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#722f45">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,8 @@ progress{width:100%;accent-color:var(--a)}.note{background:#fff0a8;color:#3b3520
 dialog{background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:16px;width:min(360px,92vw)}dialog label{display:block;margin-bottom:8px}dialog input:not([type=color]),dialog select,dialog textarea{width:100%}
 body.hide nav{display:none}
 @media(max-width:760px){nav{position:fixed;top:0;bottom:0;left:0;z-index:5;overflow:auto;display:none;padding-top:calc(16px + env(safe-area-inset-top))}body.open nav{display:block}.st{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}main{padding:12px}.hero svg{width:70px}}
+html,body{overflow-x:hidden;overscroll-behavior-x:none;width:100%}html{overflow-x:clip}body{touch-action:pan-y}
+@media(max-width:760px){input,select,textarea{font-size:16px!important}.two,.st{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:repeat(2,minmax(0,1fr))}main{width:100%;overflow-x:clip}header{gap:6px}header input{flex:1 1 0;width:0}#menu,#bell{flex:none}.hero h1{overflow-wrap:anywhere}input[type=file]{max-width:100%}}
 </style></head><body class="punts">
 <nav id="nav"></nav><main><header><button id="menu" aria-label="Menú">☰</button><small id="crumb"></small><input id="q" type="search" placeholder="Cerca al Calendari"><button id="bell" aria-label="Avisos"></button><b id="clock"></b></header><div id="msg" role="status"></div><div id="view">Carregant…</div></main>
 <dialog id="dlg"></dialog><input type="file" id="file" hidden>
@@ -107,4 +109,12 @@ try{const conf={url:v.url.trim(),key:v.key.trim()};sb=client(conf);const{error}=
 (async()=>{for(const x of get('cal',[]))items.set(x.id,x);ready=true;render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const c=get('conf',null);if(c){try{sb=client(c);const{data}=await sb.auth.getSession();if(data.session){col=cloud;render();pull()}}catch(e){msg(e.message)}}})();
 addEventListener('online',pull);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(()=>{if(!document.hidden&&!$('#dlg').open)pull()},30000);
+
+history.replaceState({v:view},'');let popped=0,sx=0,sy=0,t0=0;
+document.addEventListener('click',()=>{if(view!==history.state?.v)history.pushState({v:view},'')});
+addEventListener('popstate',e=>{popped=Date.now();const d=$('#dlg');if(d.open){d.returnValue='no';d.close()}document.body.classList.remove('open');view=e.state?.v||'avui';$('#q').value='';render()});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+addEventListener('touchstart',e=>{const t=e.touches[0];sx=e.touches.length===1?t.clientX:999;sy=t.clientY;t0=Date.now()},{passive:true});
+addEventListener('touchend',e=>{const t=e.changedTouches[0],start=t0;if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||sx>40||t.clientX-sx<70||Math.abs(t.clientY-sy)>60)return;
+setTimeout(()=>{if(popped>=start)return;const d=$('#dlg');if(d.open){d.returnValue='no';d.close()}else if(document.body.classList.contains('open'))document.body.classList.remove('open');else if(view!=='avui')history.back()},250)},{passive:true});
 </script></body></html>
