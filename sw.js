@@ -1,0 +1,1 @@
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!(u.origin===location.origin||/jsdelivr|fonts\.g/.test(u.host)))return;e.respondWith(caches.open('cal1').then(async c=>{try{const r=await fetch(e.request);c.put(e.request,r.clone());return r}catch(x){return await c.match(e.request)||Response.error()}}))});
